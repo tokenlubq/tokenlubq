@@ -1,10 +1,21 @@
-- 👋 Hi, I’m @tokenlubq
-- 👀 I’m interested in all tings make me happy and peacefully
-- 🌱 I’m currently learning codeing
-- 💞️ I’m looking to collaborate on dao operation in blcokchain
-- 📫 How to reach me Wechat：bim1102 Twitter：masterlu.eth
+# Hi, I’m @tokenlubq 👋
 
-<!---
-tokenlubq/tokenlubq is a ✨ special ✨ repository because its `README.md` (this file) appears on your GitHub profile.
-You can click the Preview link to take a look at your changes.
---->
+I’m interested in DAO operations, blockchain, and prediction markets.
+
+## Prediction-market research
+
+I have written an implementable, risk-first quantitative framework for binary
+prediction markets. It covers probability estimation, transaction-cost-aware
+entry rules, fractional Kelly sizing, portfolio limits, exits, and validation.
+
+- [中文策略说明](docs/prediction-market-strategy.zh-CN.md)
+- [Reference calculator](prediction_strategy.py)
+- [Unit tests](tests/test_prediction_strategy.py)
+
+> This repository is for research and education, not financial advice. Prediction
+> markets can lose the entire amount committed to a position.
+
+## Contact
+
+- WeChat: `bim1102`
+- X/Twitter: `masterlu.eth`
