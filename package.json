@@ -1,0 +1,15 @@
+{
+  "name": "openlot",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Open rules for multiplayer paper markets",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node integration.cjs",
+    "build": "node build.cjs"
+  }
+}

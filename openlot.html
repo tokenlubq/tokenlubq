@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>OPENLOT 序数 · 合约市场</title>
+<style>/* SPDX-License-Identifier: MIT */
+#ol {
+  --ol-bg:light-dark(#f3f4f0,#141718);--ol-panel:light-dark(#ffffff,#1b2022);
+  --ol-ink:light-dark(#172725,#f1f5ef);--ol-soft:light-dark(#5a6968,#aabbb9);
+  --ol-rule:light-dark(#dce2dc,#333c3d);--ol-fill:light-dark(#f2f6f1,#242e2e);
+  --ol-pop:light-dark(#d6fb77,#cef978);--ol-leaf:light-dark(#e9f6df,#203927);
+  --ol-long:light-dark(#086650,#88e5bc);--ol-short:light-dark(#b23b2b,#ff9a8e);
+  --ol-chart:light-dark(#10745f,#88e5bc);--ol-black:#142822;
+  container-type:inline-size;background:var(--ol-bg);color:var(--ol-ink);
+  font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:left
+}
+#ol *{box-sizing:border-box;min-width:0}
+#ol .wrap{max-width:1170px;margin:auto}
+#ol :is(h2,h3,h4,p,nav,main,header,footer,details,small,section,div){margin:0}
+#ol b,#ol strong{font-weight:620}
+#ol button,#ol input,#ol select,#ol textarea{appearance:auto;font:inherit;font-variant-numeric:tabular-nums;color:inherit;max-width:100%}
+#ol button,#ol select,#ol summary{cursor:pointer}
+#ol button{border:1px solid transparent;border-radius:8px;background:transparent;padding:8px 13px;line-height:1.4;font-weight:550}
+#ol button:hover,#ol .listing:hover,#ol button.trow:hover{background:var(--ol-fill)}
+#ol button:active{transform:translateY(1px)}
+#ol :is(.primary,.ink){background:var(--ol-pop);color:#162619;font-weight:650}
+#ol :is(.primary,.ink):hover{background:#b9ec55;color:#112816}
+#ol .ink{background:var(--ol-black);color:#faffed}
+#ol .solid{border-color:var(--ol-rule);background:var(--ol-panel);font-size:13px}
+#ol .quiet{padding:5px 8px;color:var(--ol-long);font-size:13px}
+#ol .full{width:100%;padding:12px}
+#ol :is(a,summary){color:var(--ol-long);font-weight:560}
+#ol a{text-decoration:none}
+#ol a:hover{text-decoration:underline}
+#ol :is(.line,.row,header,nav,.bar,.price){display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#ol :is(.line,header,.bar){justify-content:space-between}
+#ol header{background:#142823;color:#f9fcf6;padding:13px 24px;gap:12px}
+#ol .logo{font-size:19px;letter-spacing:-.7px;font-weight:800;white-space:nowrap}
+#ol .logo em{font-size:25px;letter-spacing:-2px;color:var(--ol-pop);padding-right:4px}
+#ol .logo span{font-size:13px;color:#c2d2c6;font-weight:500;letter-spacing:2px;margin-left:7px}
+#ol nav{gap:1px}
+#ol nav button{color:#c6d3d0;padding:8px 14px}
+#ol nav button:is(:hover,.on){background:#304640;color:#fafffa}
+#ol .bar{padding:11px 24px;background:var(--ol-panel);border-bottom:1px solid var(--ol-rule);font-size:13px}
+#ol .pulse{color:var(--ol-long);font-weight:650}
+#ol .pulse:before{content:'●';margin-right:5px;font-size:11px}
+#ol select{background:var(--ol-fill);padding:6px;border-radius:6px;border:1px solid var(--ol-rule)}
+#ol small,#ol .caption,#ol .labels{color:var(--ol-soft);font-size:12px;line-height:1.6}
+#ol main,#ol .stack{display:grid;gap:15px;align-content:start;grid-template-columns:minmax(0,1fr)}
+#ol main{padding:18px 22px}
+#ol .guide{background:var(--ol-leaf);border-radius:11px;padding:11px 16px;font-size:13px}
+#ol .guide b{color:var(--ol-long)}
+#ol .guide .ink{padding:8px 14px}
+#ol [data-el=notice]:empty{display:none}
+#ol .notice{padding:10px 14px;color:var(--ol-long);background:var(--ol-panel);border-left:3px solid currentColor}
+#ol .bad,#ol .dn{color:var(--ol-short)}
+#ol .up{color:var(--ol-long)}
+#ol .grid{display:grid;align-items:start;grid-template-columns:minmax(0,1.7fr) minmax(285px,1fr);gap:15px}
+#ol .box{background:var(--ol-panel);border-radius:13px;padding:20px;border:1px solid var(--ol-rule)}
+#ol .narrow{width:min(100%,760px);margin:auto}
+#ol h2{font-size:23px;font-weight:660;margin:10px 0 5px;letter-spacing:-.7px}
+#ol .price{gap:8px;align-items:baseline;color:var(--ol-soft);font-size:13px}
+#ol .price strong{font-size:36px;line-height:1.2;letter-spacing:-1.3px;color:var(--ol-ink)}
+#ol .price b{letter-spacing:0;font-size:14px}
+#ol .plot{margin:15px 0 0;width:100%}
+#ol .plot svg{display:block;overflow:hidden}
+#ol .plot text{fill:var(--ol-soft);font-size:11px;font-variant-numeric:tabular-nums}
+#ol .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-block:1px solid var(--ol-rule);padding:14px 0;margin:16px 0}
+#ol .metrics strong,#ol .listing strong,#ol .listing small{display:block}
+#ol .metrics strong{margin-top:3px;font-size:16px}
+#ol h3{font-size:17px;letter-spacing:-.3px;font-weight:640}
+#ol h4{font-size:15px;margin:22px 0 3px}
+#ol .head{margin-bottom:12px}
+#ol p,#ol .help{color:var(--ol-soft);font-size:13px;margin:8px 0;line-height:1.75}
+#ol .item{font-size:13px;padding:5px 0}
+#ol .item>span{color:var(--ol-soft)}
+#ol .item>div{text-align:right}
+#ol .item b{font-weight:600}
+#ol summary{font-size:13px}
+#ol details[open] summary{margin-bottom:8px}
+#ol .switch{display:flex;background:var(--ol-fill);border-radius:9px;padding:4px;margin:8px 0 16px}
+#ol .switch button{flex:1}
+#ol .buy.active{background:var(--ol-long);color:var(--ol-panel)}
+#ol .sell.active{background:var(--ol-short);color:var(--ol-panel)}
+#ol .active:hover{filter:brightness(1.07)}
+#ol label{font-size:13px;font-weight:500;display:block}
+#ol input,#ol textarea{display:block;width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--ol-rule);background:var(--ol-fill);margin-top:6px;font-size:15px;line-height:1.45}
+#ol textarea{resize:vertical}
+#ol .ticket label{margin:11px 0}
+#ol .ticket input{font-size:17px;font-weight:540}
+#ol .ticket [data-el=preview]{padding:4px 0 13px}
+#ol .explain{font-size:12px;margin:10px 0 12px}
+#ol .position,#ol .entry{margin-top:17px;padding-top:12px;border-top:1px solid var(--ol-rule)}
+#ol .entry .head{margin:0}
+#ol .empty{text-align:center;padding:30px 10px;color:var(--ol-soft)}
+#ol .chartblank{display:grid;align-content:center;gap:6px;min-height:165px;background:var(--ol-fill);border-radius:9px;margin-top:16px}
+#ol .trow,#ol .listing{display:grid;width:100%;align-items:center;gap:8px;padding:11px 9px;text-align:right;border:0;border-radius:0;border-bottom:1px solid var(--ol-rule);font-size:13px}
+#ol .trow{grid-template-columns:.7fr 1.4fr 1fr 1fr}
+#ol .listing{grid-template-columns:2fr 1fr 1fr 25px;padding:16px 8px}
+#ol .listing strong{font-size:16px;margin-top:2px}
+#ol :is(.trow,.listing)>span:first-child{text-align:left}
+#ol .selected{background:var(--ol-leaf)}
+#ol .receipt{background:var(--ol-fill);padding:15px;border-radius:10px;margin-top:15px}
+#ol [data-el=verified]{color:var(--ol-long);font-weight:600}
+#ol .trio,#ol .form{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#ol .form{grid-template-columns:1fr 1fr;margin-top:18px}
+#ol .form .wide{grid-column:1/-1}
+#ol .seed{display:flex;flex-direction:column;gap:4px}
+#ol .seed p{flex:1}
+#ol .seed a{font-size:13px}
+#ol .spaced{margin-top:10px}
+#ol .spaced .head{margin-bottom:0}
+#ol footer{padding:5px 24px 23px;font-size:12px;color:var(--ol-soft)}
+@container(max-width:850px){
+ #ol .logo span{display:none}
+ #ol .trio{grid-template-columns:1fr}
+ #ol .box{padding:15px}
+ #ol main{padding:14px}
+ #ol header,#ol .bar{padding-inline:15px}
+ #ol nav button{padding-inline:10px}
+}
+@container(max-width:680px){
+ #ol .grid{grid-template-columns:minmax(0,1fr)}
+ #ol .stack{display:contents}
+ #ol .main{order:-2}
+ #ol .ticket{order:-1}
+ #ol nav{order:3;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}
+ #ol .price strong{font-size:30px}
+ #ol .metrics strong{font-size:14px}
+ #ol main{padding:10px;gap:10px}
+ #ol .box{padding:14px}
+ #ol .guide{padding:10px 12px}
+ #ol .form{grid-template-columns:1fr}
+ #ol .listing{grid-template-columns:1.5fr 1fr 1fr}
+ #ol .listing>span:last-child{display:none}
+ #ol .trow,#ol .listing{gap:4px;font-size:12px;padding-inline:4px}
+ #ol .bar small{display:none}
+ #ol .caption{gap:3px}
+ #ol .bar .row{gap:6px}
+ #ol .logo{font-size:17px}
+ #ol .logo em{font-size:21px}
+ #ol .primary{padding-inline:10px}
+}
+@container(max-width:400px){
+ #ol .bar{justify-content:center}
+ #ol .guide{gap:8px}
+ #ol .metrics strong{font-size:13px}
+ #ol .item{font-size:12px}
+ #ol .listing strong{font-size:14px}
+ #ol .bar small{display:inline}
+}
+@media(pointer:coarse){
+ #ol button,#ol select,#ol summary{min-height:44px}
+ #ol input,#ol textarea,#ol select{font-size:16px}
+}
+
+#ol .line>.row{flex-wrap:wrap}
+#ol .ticket .head{gap:6px}
+#ol .guide .row{row-gap:4px}
+@container(max-width:750px){#ol header{row-gap:8px}#ol nav{order:3;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}}
+</style>
+</head><body style="margin:0;background:light-dark(#f3f4f0,#141718)">
+<div id="ol"><noscript>请开启 JavaScript 以使用市场。</noscript></div>
+<script>
+// SPDX-License-Identifier: MIT
+// Openlot 1.0 | deterministic integer ledger. No network, storage, or wall clock.
+function Openlot(){
+  'use strict'
+  const C=10000, GRANT=1000000, version='1.0'
+  const check=(ok,msg)=>{if(!ok) throw Error(msg)}
+  function int(x,a,b,msg='整数超出范围'){
+    check(Number.isSafeInteger(x)&&x>=a&&x<=b,msg)
+    return x
+  }
+  function str(x,n,optional=false){
+    check(typeof x==='string'&&x.trim().length<=n&&(optional||x.trim())&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(x),'请检查文字是否完整或过长')
+    return x.trim()
+  }
+  function spec(raw){
+    const name=str(raw.name,48), unit=str(raw.unit,20), about=str(raw.about,300)
+    const category=str(raw.category,20), link=str(raw.link||'',240,true)
+    check(!link||/^https:\/\/[a-z0-9.-]+(?::[0-9]+)?(?:[/?#][^\s<>"'\\]*)?$/i.test(link),'资料链接须以 https:// 开头')
+    const k=raw.k
+    check(Number.isFinite(k)&&k>=1e-6&&k<=1e12,'换算基准须在 0.000001 至 1 万亿之间')
+    const rounds=int(raw.rounds,3,720,'总轮次须为 3 至 720')
+    const seconds=int(raw.seconds,15,604800,'每轮须为 15 秒至 7 天')
+    return {name,category,about,unit,k,link,rounds,seconds}
+  }
+  function tick(v,k){
+    check(Number.isFinite(v)&&v>=k/9999&&v<=9999*k,'超出该合约的可报价区间')
+    return Math.round(C*v/(v+k))
+  }
+  const value=(p,k)=>p==null?null:k*p/(C-p)
+  const units=(side,p)=>side==='B'?p:C-p
+  const cmp=(a,b)=>(a.side==='B'?b.p-a.p:a.p-b.p)||a.id-b.id
+  function auction(book){
+    const orders=book.map(o=>({...o,fill:0}))
+    const bids=orders.filter(o=>o.side==='B').sort(cmp)
+    const asks=orders.filter(o=>o.side==='S').sort(cmp)
+    let i=0,j=0,qty=0,lo=null,hi=null
+    while(i<bids.length&&j<asks.length){
+      const b=bids[i],a=asks[j]
+      if(b.p<a.p) break
+      const n=Math.min(b.q-b.fill,a.q-a.fill)
+      b.fill+=n
+      a.fill+=n
+      qty+=n
+      lo=a.p
+      hi=b.p
+      if(b.fill===b.q)i++
+      if(a.fill===a.q)j++
+    }
+    return {p:qty?Math.floor((lo+hi)/2):null,qty,lo,hi,orders}
+  }
+  function maturity(history){
+    let prior=null, last=[]
+    for(const h of history){
+      if(h.p!=null)prior=h.p
+      if(prior!==null)last.push(prior)
+    }
+    const a=last.slice(-3).sort((x,y)=>x-y)
+    return a.length===3?a[1]:a.length===2?Math.floor((a[0]+a[1])/2):a[0]??null
+  }
+  function init(){return {version,users:[],markets:[]}}
+  function join(s){
+    const id=s.users.length+1
+    int(id,1,100000)
+    s.users.push({id,cash:GRANT})
+    return id
+  }
+  function market(s,id){return s.markets[int(id,1,s.markets.length,'未找到合约')-1]}
+  function user(s,id){return s.users[int(id,1,s.users.length,'请先领取模拟账户')-1]}
+  const blank=()=>({q:0,basis:0,realized:0})
+  const pos=(m,u)=>m.positions[u]||blank()
+  // Only unmatched opening quantity needs new collateral.
+  function reserve(position,orders){
+    if(!orders.length)return 0
+    const dir=orders[0].side==='B'?1:-1
+    let left=Math.max(0,-position.q*dir),cost=0
+    for(const o of [...orders].sort(cmp)){
+      const exit=Math.min(o.q,left)
+      left-=exit
+      cost+=(o.q-exit)*units(o.side,o.p)
+    }
+    return cost
+  }
+  function locked(s,u,skip=0){
+    let n=0
+    for(const m of s.markets)if(m.id!==skip&&m.book.length)
+      n+=reserve(pos(m,u),m.book.filter(o=>o.u===u))
+    return n
+  }
+  function quote(position,mine,side,p,q){
+    check(side==='B'||side==='S','未知方向')
+    int(p,1,C-1,'档位须为 1 至 9999')
+    int(q,1,100000,'每单限 1 至 100000 整份')
+    check(mine.every(o=>o.side===side),'同轮同一账户仅能挂一个方向，请先撤单')
+    const exit=Math.max(0,Math.min(q,(side==='B'?-1:1)*position.q-mine.reduce((v,o)=>v+o.q,0)))
+    const delta=reserve(position,mine.concat({side,p,q,id:1e9}))-reserve(position,mine)
+    return {exit,open:q-exit,delta}
+  }
+  function submit(s,u,a,now){
+    const account=user(s,u)
+    if(a.op==='new'){
+      const data=spec(a.spec)
+      check(s.markets.length<5000,'此实例已达市场容量')
+      const id=s.markets.length+1
+      s.markets.push({...data,id,creator:u,start:now,due:now+data.seconds*1000,
+        history:[],book:[],positions:{},next:1,oi:0,last:null,done:false,settle:null})
+      return id
+    }
+    const m=market(s,a.m)
+    check(!m.done&&now<m.due&&a.round===m.history.length+1,'轮次已变，请刷新并重新确认')
+    if(a.op==='cancel'){
+      const n=m.book.findIndex(o=>o.id===a.id&&o.u===u)
+      check(n>=0,'找不到可撤销的委托')
+      m.book.splice(n,1)
+    }else{
+      check(a.op==='order','未知操作')
+      const {side,p,q}=a
+      const mine=m.book.filter(o=>o.u===u)
+      check(mine.length<32&&m.book.length<5000,'每人每轮最多 32 档，每轮最多 5000 单')
+      const {delta}=quote(pos(m,u),mine,side,p,q)
+      check(delta<=account.cash-locked(s,u),'可用模拟金不足')
+      m.book.push({id:m.next++,u,side,p,q})
+    }
+    return m.id
+  }
+  function trade(s,m,u,side,q,p){
+    const a=user(s,u), z=m.positions[u]||(m.positions[u]=blank())
+    const dir=side==='B'?1:-1, price=units(side,p)
+    const closed=Math.min(q,Math.max(0,-dir*z.q)),opened=q-closed
+    if(closed){
+      const cost=closed===Math.abs(z.q)?z.basis:Number(BigInt(z.basis)*BigInt(closed)/BigInt(Math.abs(z.q)))
+      const cash=closed*(C-price)
+      z.realized+=cash-cost
+      z.basis-=cost
+      a.cash+=cash
+    }
+    z.q+=dir*q
+    z.basis+=opened*price
+    a.cash-=opened*price
+  }
+  function close(s,id,now){
+    const m=market(s,id)
+    check(!m.done&&now>=m.due,'尚未到本轮截止时间或已到期')
+    const h={round:m.history.length+1,at:m.due,...auction(m.book)}
+    for(const o of h.orders.filter(o=>o.fill>0).sort((a,b)=>a.side===b.side?cmp(a,b):a.side==='B'?-1:1))
+      trade(s,m,o.u,o.side,o.fill,h.p)
+    m.book=[]
+    m.history.push(h)
+    if(h.p!==null)m.last=h.p
+    if(m.history.length>=m.rounds){
+      m.done=true
+      m.settle=maturity(m.history)
+      for(const [u,z] of Object.entries(m.positions)){
+        if(z.q)trade(s,m,+u,z.q>0?'S':'B',Math.abs(z.q),m.settle)
+      }
+    }else m.due+=m.seconds*1000
+    m.oi=Object.values(m.positions).reduce((n,z)=>n+Math.max(0,z.q),0)
+    return h
+  }
+  function advance(s,now){
+    let n=0
+    for(const m of s.markets)while(!m.done&&m.due<=now){close(s,m.id,now);n++}
+    return n
+  }
+  function verify(s){
+    let sum=0
+    const held=s.users.map(()=>0)
+    for(const m of s.markets){
+      let net=0,oi=0
+      for(const z of Object.values(m.positions)){
+        net+=z.q
+        oi+=Math.max(0,z.q)
+        int(z.basis,0,C*Math.abs(z.q))
+      }
+      check(!net&&oi===m.oi&&(!m.done||!oi),'多空持仓不平衡')
+      const groups={}
+      for(const o of m.book)(groups[o.u]||(groups[o.u]=[])).push(o)
+      for(const u of Object.keys(groups))held[u-1]+=reserve(pos(m,u),groups[u])
+      sum+=C*oi
+    }
+    for(const a of s.users)sum+=int(a.cash,held[a.id-1],GRANT*s.users.length,'可用余额为负')
+    check(sum===GRANT*s.users.length,'模拟金不守恒')
+    return sum
+  }
+  function view(s,u){
+    const cash=u?user(s,u).cash:0,held=u?locked(s,u):0
+    return {version,u,cash,held,free:cash-held,markets:s.markets.map(m=>{
+      const {book,positions,next,...pub}=m
+      return {...pub,mine:book.filter(o=>o.u===u),z:pos(m,u)}
+    })}
+  }
+  return {version,C,GRANT,init,join,submit,auction,close,advance,view,verify,quote,reserve,
+    market,tick,value,maturity,spec,units}
+}
+if(typeof module!=='undefined')module.exports=Openlot
+
+// SPDX-License-Identifier: MIT
+function suite(E,stress){
+  'use strict'
+  const passed=[]
+  function test(name,fn){fn();passed.push(name)}
+  function ok(x){if(!x)throw Error('assertion failed: '+passed.length)}
+  function fails(fn){let hit=false;try{fn()}catch(_){hit=true}ok(hit)}
+  let s,m
+  const spec={name:'X',unit:'M',category:'企业',about:'完全摊薄估值',k:100,seconds:60,rounds:6}
+  const fresh=()=>{
+    s=E.init()
+    for(let i=0;i<4;i++)E.join(s)
+    E.submit(s,1,{op:'new',spec},0)
+    m=s.markets[0]
+  }
+  const send=(u,side,p,q=1)=>E.submit(s,u,{op:'order',m:1,round:m.history.length+1,side,p,q},m.due-1)
+  const revoke=(u,id)=>E.submit(s,u,{op:'cancel',m:1,round:m.history.length+1,id},m.due-1)
+  const end=()=>{const h=E.close(s,1,m.due);E.verify(s);return h}
+  const seat=u=>E.view(s,u)
+  test('创建零持仓与空轮',()=>{
+    fresh()
+    ok(!m.oi&&m.last===null&&seat(1).cash===E.GRANT)
+    E.advance(s,360000)
+    ok(m.done&&m.settle===null&&m.history.length===6)
+  })
+  test('换算边界与精度',()=>{
+    ok(E.tick(100,100)===5000&&E.value(6000,100)===150)
+    for(const p of [1,2,51,5000,9999])ok(E.tick(E.value(p,10),10)===p)
+    fails(()=>E.tick(1e10,1))
+    fails(()=>E.spec({...spec,link:'javascript:alert(1)'}))
+    fails(()=>E.spec({...spec,k:0}))
+  })
+  test('限额、截止与身份校验',()=>{
+    fresh()
+    for(const args of [[1,'S',1,1000],[1,'S',10000],[1,'B',0],[2,'B',1,0],[1,'S',1,1.5],[0,'B',100],[1,'Z',50]])fails(()=>send(...args))
+    fails(()=>E.submit(s,1,{op:'order',m:1,round:1,side:'B',p:1,q:1},m.due))
+    fails(()=>E.close(s,1,m.due-1))
+    ok(!m.book.length)
+  })
+  test('报价隔离、取消与解冻',()=>{
+    fresh();send(1,'B',5100,20)
+    ok(seat(1).held===102000&&!seat(2).markets[0].mine.length&&!('book' in seat(0).markets[0]))
+    fails(()=>revoke(2,1));fails(()=>send(1,'S',5200))
+    revoke(1,1);ok(seat(1).held===0)
+    send(1,'B',1);send(2,'S',2);ok(end().p===null&&seat(2).free===E.GRANT)
+  })
+  test('优价、同价顺序、部分成交与统一价',()=>{
+    fresh()
+    send(1,'B',5501,5);send(2,'B',5501,6);send(3,'S',5000,7);send(4,'B',7000)
+    const r=end()
+    ok(r.qty===7&&r.p===5250&&r.orders.map(o=>o.fill).join()==='5,1,7,1'&&m.oi===7)
+    ok(!seat(2).held&&seat(2).cash===E.GRANT-5250)
+  })
+  test('三人接力，盈亏来自价格变化',()=>{
+    fresh()
+    send(1,'B',5000);send(2,'S',5000);end()
+    send(1,'S',6000);send(3,'B',6000);end()
+    ok(seat(1).cash===E.GRANT+1000&&m.oi===1)
+    send(2,'B',6000);send(3,'S',6000);end()
+    ok(seat(2).cash===E.GRANT-1000&&!m.oi&&seat(3).cash===E.GRANT)
+  })
+  test('多档平仓不重复抵扣，可用余额为零仍能退出',()=>{
+    fresh()
+    send(1,'B',5000,200);send(2,'S',5000,200);end()
+    send(1,'S',6000,100);send(1,'S',6100,100)
+    fails(()=>send(1,'S',5000))
+    send(2,'B',7000,200);end()
+    ok(!m.oi&&seat(1).free===1310000)
+  })
+  test('跨市冻结与反向开仓',()=>{
+    fresh();E.submit(s,2,{op:'new',spec},0)
+    send(1,'B',5000,200)
+    fails(()=>E.submit(s,1,{op:'order',m:2,round:1,p:1,q:1,side:'B'},1))
+    send(2,'S',5000);end()
+    send(2,'B',6000,4);send(1,'S',6000,4);end()
+    ok(m.positions[1].q===-3&&m.positions[1].realized===1000)
+  })
+  test('到期中位数、空轮与结算后守恒',()=>{
+    fresh()
+    end();end();end()
+    send(1,'B',4000);send(2,'S',4000);end()
+    end()
+    send(3,'B',9000);send(4,'S',9000);end()
+    ok(m.settle===4000&&m.done&&seat(3).cash===E.GRANT-5000&&seat(4).cash===E.GRANT+5000)
+    ok(E.maturity([{p:null},{p:1},{p:4}])===2)
+    fails(()=>send(1,'B',1))
+  })
+  test('逐档穷举验证最大可成交量',()=>{
+    for(let a=1;a<7;a++)for(let b=1;b<7;b++)for(let c=1;c<7;c++)for(let d=1;d<7;d++){
+      const book=[a,b,c,d].map((p,id)=>({id,p,q:id%2+1,side:id<2?'B':'S'}))
+      const h=E.auction(book)
+      const vol=x=>Math.min((a>=x?1:0)+(b>=x?2:0),(c<=x?1:0)+(d<=x?2:0))
+      ok(h.qty===Math.max(...[1,2,3,4,5,6].map(vol))&&(!h.qty||vol(h.p)===h.qty))
+    }
+  })
+  if(stress)test('2000 轮随机撮合与逐户损益核验',()=>{
+    let seed=3571
+    const rand=n=>(seed=seed*16807%2147483647)%n
+    for(let k=0;k<100;k++){
+      fresh();m.rounds=20
+      for(let t=0;t<20;t++){
+        for(let i=1;i<=4;i++){
+          const dir=rand(2)?'B':'S'
+          for(let j=0;j<4;j++){
+            try{send(i,dir,1+rand(9999),1+rand(16))}
+            catch(e){if(e.message!=='可用模拟金不足')throw e}
+          }
+        }
+        if(m.book.length&&rand(2)){const o=m.book[rand(m.book.length)];revoke(o.u,o.id)}
+        end()
+        for(const a of s.users){
+          const z=m.positions[a.id]
+          ok(a.cash+(z?.basis||0)===E.GRANT+(z?.realized||0))
+        }
+      }
+    }
+  })
+  return passed
+}
+if(typeof module!=='undefined')module.exports=suite
+
+// SPDX-License-Identifier: MIT
+function OpenlotApp(root,E,io,runTests){
+  'use strict'
+  const demo=io.local
+  const deep=!demo&&/^#m[1-9][0-9]*$/.test(window.location.hash)?+window.location.hash.slice(2):0
+  const github='https://github.com/tokenlubq/tokenlubq/tree/open-market-v1'
+  const seeds=[
+    ['Silica','机器人','关注能直接感测力的机器人执行器。按完全摊薄股权估值报价。','silica','F26'],
+    ['Exosat','卫星通信','关注卫星物联网和专用通信网络。按完全摊薄股权估值报价。','exosat','S26'],
+    ['Ethos Space Resources','太空能源','关注在月球就地制取硅的技术路线。按完全摊薄股权估值报价。','ethos-space-resources','S26']
+  ].map(([name,category,about,url,batch])=>({name,category,about,batch,unit:'百万美元',link:'https://www.ycombinator.com/companies/'+url}))
+  let v,tab=demo||deep?'desk':'find',mid=deep||1,side='B',px='',qty='1',note='',err='',busy=false,step=0,walkId=0,query='',more=6,offset=0,show=0,checks=[],raw='',draft={},readSeq=0
+  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+  const fmt=x=>x==null?'—':new Intl.NumberFormat('en-US',{maximumSignificantDigits:7}).format(x)
+  const pts=x=>x==null?'—':(x/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+  const pnl=x=>'<b class="'+(x>0?'up':x<0?'dn':'')+'">'+(x>0?'+':'')+pts(x)+'</b>'
+  const who=u=>demo?['旁观','席位 A','席位 B','席位 C','样例 D','样例 E'][u]||'—':u?'账户 '+String(u).padStart(3,'0'):'旁观'
+  const market=()=>v?.markets.find(m=>m.id===mid)
+  const $=key=>root.querySelector('[data-el="'+key+'"]')
+  const b=(act,label,cls='',arg='')=>'<button type="button" class="cursor-interaction '+cls+'" data-act="'+act+'" data-arg="'+arg+'">'+label+'</button>'
+  const link=(url,name)=>'<a href="'+esc(url)+'" rel="noopener noreferrer" target="_blank">'+esc(name)+' ↗</a>'
+  const unit=m=>esc(m.unit)
+  const val=(m,p)=>fmt(E.value(p,m.k))
+  const round=m=>m.history.length+(m.done?0:1)
+  const tag=m=>'#'+String(m.id).padStart(3,'0')
+  const position=m=>m.z.q?(m.z.q>0?'多 ':'空 ')+fmt(Math.abs(m.z.q))+' 份':'无持仓'
+  const title=(left,right='')=>'<div class="line head"><h3>'+left+'</h3>'+right+'</div>'
+  const row=(l,r)=>'<div class="line item"><span>'+l+'</span><div>'+r+'</div></div>'
+  const days=sec=>sec%86400===0?sec/86400+' 天':sec%3600===0?sec/3600+' 小时':sec%60===0?sec/60+' 分钟':sec+' 秒'
+  const metric=(l,r)=>'<div><small>'+l+'</small><strong>'+r+'</strong></div>'
+  const input=(key,label,value,attrs='')=>'<label>'+label+'<input data-field="'+key+'" value="'+esc(value)+'" '+attrs+'></label>'
+  const zero=()=>{side='B';px='';qty='1';more=6;show=0;raw=''}
+  const dir=s=>s==='B'?'买入':'卖出'
+  const marked=m=>m.z.q?Math.abs(m.z.q)*(m.z.q>0?m.last:E.C-m.last)-m.z.basis:0
+  function navigation(){
+    return '<header><div class="logo"><em>///</em> OPENLOT <span>序数</span></div><nav>'+
+      [['find','市场'],['desk','交易'],['wallet','账户'],['rules','规则']].map(([id,label])=>b('tab',label,tab===id?'on':'',id)).join('')+'</nav>'+
+      b('new','＋ 创建市场','primary')+'</header>'+
+      '<div class="bar"><div class="row"><span class="pulse">'+(demo?'本机演练':'多人模拟')+'</span><small>模拟金 · 不可提现</small></div><div class="row">'+
+      (v.u?'<span>可用 <b>'+pts(v.free)+'</b></span>':'')+
+      (demo?'<select data-field="seat" aria-label="切换演练席位">'+[1,2,3].map(i=>'<option value="'+i+'" '+(i===v.u?'selected':'')+'>'+who(i)+'</option>').join('')+'</select>':v.u?'<b>'+who(v.u)+'</b>':b('join','领取 10,000 点','solid'))+'</div></div>'
+  }
+  function walk(){
+    if(!demo)return ''
+    const text=['用三个席位，走完第一笔交易。','A 买入、B 卖出，各锁 50 点。','C 用 60 点接手。A 平仓，赚 10 点。','B 花 60 点平空，亏 10 点。C 平仓，盈亏为零。']
+    const label=['三人演练 →','让 C 接手 →','让 B 平仓 →','看账户 →']
+    return '<div class="guide line"><span><b>'+(step?step+' / 3':'快速体验')+'</b>　'+text[step]+'</span><div class="row">'+
+      (step?b('stop','结束','quiet'):'')+b(step===3?'finish':'walk',label[step],'ink')+'</div></div>'
+  }
+  function list(){
+    const rows=v.markets.filter(m=>(m.name+' '+m.category+' '+m.about+' '+tag(m)).toLowerCase().includes(query.trim().toLowerCase())).reverse()
+    return rows.map(m=>'<button type="button" class="listing cursor-interaction" data-act="open" data-arg="'+m.id+'"><span><small>'+tag(m)+'　'+esc(m.category)+'</small><strong>'+esc(m.name)+'</strong></span><span>'+(!m.done?'第 '+round(m)+' / '+m.rounds+' 轮':'已结算')+'<small>未平仓 '+fmt(m.oi)+' 份</small></span><span><b>'+(m.last==null?'等待首笔':val(m,m.last))+'</b><small>'+unit(m)+'</small></span><span>→</span></button>').join('')||
+      '<div class="empty">'+(query?'没有匹配的市场。':'这里还没有合约。创建一个市场，无须自己接单。')+'</div>'
+  }
+  function find(){
+    return '<section class="box">'+title('全部市场 · '+v.markets.length,b('new','创建自定义合约','solid'))+
+      '<input data-field="query" aria-label="搜索市场" placeholder="搜索名称、行业或合约编号" value="'+esc(query)+'"><div data-el="list">'+list()+'</div></section>'+
+      '<div class="spaced">'+title('早期项目','<small>YC 2026 · 资料样本</small>')+
+      '<p>从一个有公开资料的团队开始。以下项目没有预设价格，未表示参与或认可。</p></div>'+
+      '<div class="trio">'+seeds.map((s,i)=>'<section class="box seed"><small>YC '+s.batch+'　/　'+s.category+'</small><h3>'+esc(s.name)+'</h3><p>'+s.about+'</p><div class="line">'+link(s.link,'查看原文')+b('seed','用它建市场','solid',i)+'</div></section>').join('')+'</div>'
+  }
+  function create(){
+    const f=draft
+    return '<section class="box narrow">'+title('创建市场',b('tab','返回市场','quiet','find'))+
+      '<p>定义大家要给什么报价。发布后口径和规则锁定，任何人可用不同参数另开一份。</p><div class="form">'+
+      input('name','标的名称',f.name,'maxlength="48" placeholder="公司、设备、原料或自定义指数"')+input('category','分类',f.category,'maxlength="20" placeholder="如 机器人"')+
+      '<label class="wide">报价口径<textarea data-field="about" maxlength="300" rows="3" placeholder="例如该公司完全摊薄后的整体股权估值。请明确所报数值的含义。">'+esc(f.about)+'</textarea></label>'+
+      '<div class="wide">'+input('link','公开资料链接（可选）',f.link,'maxlength="240" placeholder="https://"')+'</div>'+
+      input('unit','报价单位',f.unit,'maxlength="20" placeholder="如 百万美元、元 / 公斤"')+
+      input('k','换算基准 K',f.k,'type="number" step="any" placeholder="自定正数"')+
+      '<div class="wide help" data-el="range"></div>'+
+      input('seconds','每轮秒数',f.seconds,'type="number" min="15" max="604800"')+
+      input('rounds','总轮次',f.rounds,'type="number" min="3" max="720"')+
+      '<div class="wide help">最后三轮的有效合约点数取中位数结算，空轮沿用上次成交。没有任何成交就不产生结算价。'+(demo?'演练时手动推进所选市场。':'发布后按服务器时钟运行。')+'</div>'+
+      '<div class="wide">'+b(v.u?'publish':'join',v.u?'发布市场 · 持仓为零':'领取模拟账户后发布','primary full')+'</div></div></section>'
+  }
+  function range(){
+    if(!$('range'))return
+    const k=+draft.k
+    $('range').textContent=k>0&&Number.isFinite(k)?'K 对应每份 50 点。可报 '+fmt(k/9999)+' 至 '+fmt(k*9999)+' '+(draft.unit||'')+'。K 不产生首笔成交价。':'K 只决定换算比例。输入一个正数，查看可报价范围。'
+  }
+  function chart(m){
+    const data=m.history.slice(-36)
+    if(!data.some(h=>h.p!==null))return '<div class="empty chartblank">'+(m.last==null?'等待首次成交':'近 36 轮没有成交')+'<small>空轮不画价格，双方限价交叉后才会成交。</small></div>'
+    return '<div data-el="plot" class="plot"></div><div class="line caption"><small>轮次 '+data[0].round+' — '+data.at(-1).round+'　·　隐含报价 / '+unit(m)+'</small><small>柱高为成交份数</small></div>'
+  }
+  function draw(){
+    const el=$('plot'),m=market()
+    if(!el||!m)return
+    const w=Math.max(115,Math.floor(el.clientWidth)),h=192
+    const data=m.history.slice(-36), values=data.map(r=>E.value(r.p,m.k)),live=values.filter(p=>p!=null)
+    const low=Math.min(...live),high=Math.max(...live),pad=(high-low||high)*.12
+    const top=high+pad,bottom=Math.max(0,low-pad),vol=Math.max(...data.map(r=>r.qty))
+    const x0=Math.min(100,Math.max(70,Math.max(fmt(low).length,fmt(high).length)*7+8),w*.39), x1=w-8
+    const dx=(x1-x0)/Math.max(data.length-1,1)
+    const y=p=>8+132*(top-p)/(top-bottom)
+    let grid='',bars='',marks='',line='',hit='',prev=false
+    for(let i=0;i<=3;i++){
+      const p=bottom+(top-bottom)*i/3,yy=y(p)
+      grid+='<path d="M'+x0+' '+yy+' H'+w+'" stroke="var(--ol-rule)" stroke-dasharray="3 4"/><text x="1" y="'+(yy+4)+'">'+esc(fmt(p).length*7>x0-3?p.toExponential(2):fmt(p))+'</text>'
+    }
+    data.forEach((r,i)=>{
+      const x=data.length===1?(x0+x1)/2:x0+i*dx,p=values[i],bw=Math.min(13,dx*.64)
+      if(p!=null){
+        line+=(prev?' L':' M')+x+' '+y(p)
+        marks+='<circle cx="'+x+'" cy="'+y(p)+'" r="'+(i===data.length-1?4:2)+'"/>'
+        bars+='<rect x="'+(x-bw/2)+'" y="'+(188-31*r.qty/vol)+'" width="'+bw+'" height="'+31*r.qty/vol+'" rx="1"/>'
+      }
+      prev=p!=null
+      const msg='第 '+r.round+' 轮 · '+(p==null?'未成交':fmt(p)+' '+m.unit+' · '+r.qty+' 份')
+      hit+='<rect data-plot-round="'+r.round+'" x="'+(x-dx/2)+'" y="0" width="'+dx+'" height="'+h+'" fill="transparent"><title>'+esc(msg)+'</title></rect>'
+    })
+    el.innerHTML='<svg role="img" aria-label="近 '+data.length+' 轮隐含报价，最低 '+fmt(low)+'，最高 '+fmt(high)+'" width="100%" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+grid+'<g fill="var(--ol-chart)" opacity=".32">'+bars+'</g><path d="'+line+'" stroke="var(--ol-chart)" stroke-width="2.5" stroke-linejoin="round" fill="none"/><g fill="var(--ol-chart)">'+marks+'</g>'+hit+'</svg>'
+  }
+  function summary(m){
+    const previous=m.history.filter(h=>h.p!=null).at(-2)?.p
+    const delta=previous?(E.value(m.last,m.k)/E.value(previous,m.k)-1)*100:null
+    return '<section class="box main"><div class="line"><small>'+tag(m)+'　/　'+esc(m.category)+'　/　'+(m.done?'已到期':'第 '+round(m)+' / '+m.rounds+' 轮')+'</small>'+
+      '<div class="row">'+(!demo?b('share','分享','quiet'):'')+b('tab','切换市场','quiet','find')+'</div>'+'</div>'+
+      '<h2>'+esc(m.name)+'</h2><div class="price"><strong>'+val(m,m.last)+'</strong> '+unit(m)+(delta==null?'':'<b class="'+(delta<0?'dn':'up')+'">'+(delta>0?'+':'')+delta.toFixed(2)+'%</b>')+'</div>'+
+      '<small>上次成交隐含报价'+(m.last?'　·　合约 '+pts(m.last)+' 点 / 份':'')+'</small>'+
+      chart(m)+'<div class="metrics">'+metric('未平仓',fmt(m.oi)+' 份')+metric('上轮成交',fmt(m.history.at(-1)?.qty||0)+' 份')+metric(m.done?'结算点数':'每轮',m.done?pts(m.settle):days(m.seconds))+'</div>'+
+      '<details><summary>标的与合约条款</summary><p>'+esc(m.about)+'</p>'+
+      row('发起人',who(m.creator))+row('基准 K',fmt(m.k)+' '+unit(m))+row('可报区间',fmt(m.k/9999)+' – '+fmt(m.k*9999))+
+      row('到期结算','末三轮有效点数中位数')+(!demo?row('到期时刻',esc(new Date(m.start+m.rounds*m.seconds*1000).toLocaleString())):'')+
+      '<div class="line">'+(m.link?link(m.link,'发起人提供的资料'):'')+b('fork','复制条款另建市场','solid')+'</div></details></section>'
+  }
+  function ticket(m){
+    const end=m.done
+    return '<section class="box ticket">'+title('限价委托','<small data-el="time">'+(end?'已到期':demo?'手动推进':'等待同步')+'</small>')+
+      (end?'<p>合约已结束，未平仓份额已全部结清。</p>'+row('结算隐含报价',val(m,m.settle))+row('结算点数',pts(m.settle))+b('fork','沿用条款新建市场','primary full'):
+      '<div class="switch">'+b('side','买入','buy '+(side==='B'?'active':''),'B')+b('side','卖出','sell '+(side==='S'?'active':''),'S')+'</div>'+
+      input('px','报价 · '+unit(m),px,'type="number" step="any" placeholder="输入你的判断"')+
+      input('qty','份数',qty,'type="number" min="1" max="100000" step="1"')+
+      '<div data-el="preview" aria-live="polite"></div>'+
+      b(v.u?'place':'join',v.u?'提交'+dir(side)+'委托':'领取模拟账户','full '+(side==='B'?'buy':'sell')+' active')+
+      '<p class="explain">本轮结束后统一定价，未成交部分自动撤销。先平反向仓位，超出部分开仓。</p>'+
+      (demo?b('next','结束本轮并撮合','solid full'):'') )+
+      '<div class="position">'+row('当前仓位',position(m))+row('已实现盈亏',pnl(m.z.realized))+
+      (m.z.q?row('按末次成交估算',pnl(marked(m)))+b('exit','填入平仓单','quiet'):'')+'</div></section>'
+  }
+  function calc(m){
+    const p=E.tick(Number(px),m.k),q=Number(qty)
+    const f=E.quote(m.z,m.mine,side,p,q)
+    return {p,q,...f}
+  }
+  function preview(){
+    const m=market(),el=$('preview')
+    if(!el||!m)return
+    try{
+      if(!px){
+        el.innerHTML=row('可用模拟金',pts(v.free))+row('每份多空合计','100.00 点')
+        return
+      }
+      const a=calc(m)
+      el.innerHTML=row('档位对应报价',val(m,a.p))+row('合约点数 / 份',pts(a.p))+
+        row('新增冻结',pts(a.delta)+' 点')+row('新增平仓 / 开仓',a.exit+' / '+a.open+' 份')+
+        (v.u&&a.delta>v.free?'<small class="dn">余额不足</small>':'')
+    }catch(e){el.innerHTML='<p class="dn">'+esc(e.message)+'</p>'}
+  }
+  function orders(m){
+    return '<section class="box">'+title('我的委托 · '+m.mine.length,'<small>本轮有效</small>')+
+      (m.mine.map(o=>row('<b class="'+(o.side==='B'?'up':'dn')+'">'+dir(o.side)+'</b>　'+val(m,o.p)+' × '+o.q+' 份',b('cancel','撤销','quiet',o.id))).join('')||
+        '<p>本轮没有挂单。'+(demo&&!m.done?'提交后可切换席位，给出另一侧的报价。':'')+'</p>')+'</section>'
+  }
+  function audit(m){
+    const recent=m.history.slice(-more).reverse()
+    const selected=show?m.history[show-1]:null
+    const h=selected||recent[0]
+    if(!h)return '<section class="box">'+title('公开成交记录')+'<p>每轮结束后，参与撮合的全部限价与分配结果在这里公开。</p></section>'
+    return '<section class="box">'+title('公开成交记录',b('export','导出核验数据','quiet'))+
+      '<div class="tape"><div class="trow labels"><span>轮次</span><span>隐含报价</span><span>合约点数</span><span>成交份数</span></div>'+
+      recent.map(r=>'<button type="button" class="trow cursor-interaction '+(h.round===r.round?'selected':'')+'" data-act="inspect" data-arg="'+r.round+'"><span>R'+r.round+'</span><span>'+val(m,r.p)+'</span><span>'+pts(r.p)+'</span><span>'+r.qty+'</span></button>').join('')+
+      '</div>'+(more<m.history.length?b('more','展开更早轮次','quiet'):'')+
+      '<div class="receipt">'+title('第 '+h.round+' 轮回执',b('verify','重算本轮','solid',h.round))+
+      '<p>'+(h.p?('可成交区间 '+pts(h.lo)+' – '+pts(h.hi)+' 点，统一成交 '+pts(h.p)+' 点。'):'没有相交报价，本轮无价格。')+'</p>'+
+      h.orders.map(o=>row('#'+o.id+' '+who(o.u)+'　'+dir(o.side)+' '+pts(o.p)+' 点','成交 '+o.fill+' / '+o.q)).join('')+
+      '<div data-el="verified" role="status"></div></div></section>'
+  }
+  function desk(){
+    const m=market()
+    if(!m)return find()
+    return '<div class="grid"><div class="stack">'+summary(m)+orders(m)+'</div>'+ticket(m)+'</div>'+audit(m)
+  }
+  function wallet(){
+    const rows=v.markets.filter(m=>m.z.q||m.z.realized||m.mine.length||m.history.some(h=>h.orders.some(o=>o.u===v.u&&o.fill)))
+    const total=fn=>rows.reduce((a,m)=>a+fn(m),0)
+    return '<section class="box">'+title(who(v.u)+' · 模拟账户',!v.u?b('join','领取模拟账户','solid'):'')+
+      '<div class="metrics">'+metric('可用 / 点',pts(v.free))+metric('挂单冻结',pts(v.held))+metric('持仓成本',pts(total(m=>m.z.basis)))+'</div>'+
+      row('已实现盈亏',pnl(total(m=>m.z.realized)))+row('持仓浮动盈亏',pnl(total(marked)))+
+      row('按最后成交估算的净值',pts(v.cash+total(m=>m.z.basis+marked(m))))+
+      '<p>模拟账户初始 10,000 点。估算净值不保证能按该价格退出。</p></section>'+
+      '<section class="box">'+title('持仓与交易过的市场')+(rows.map(m=>'<div class="entry">'+title(esc(m.name),b('open','查看','solid',m.id))+row(position(m),'挂单 '+m.mine.length+' 笔')+
+      row('已实现',pnl(m.z.realized))+row('浮动',pnl(marked(m)))+'</div>').join('')||'<p>暂无成交或挂单。</p>')+'</section>'
+  }
+  function rules(){
+    return '<section class="box narrow">'+title('公开规则　v'+E.version,link(github,'MIT 源码'))+
+      '<h4>01　自由创建</h4><p>任何模拟账户都能定义标的、单位、换算基准 K、轮长和期限。创建者无须报价，平台不持仓。合同只记模拟点数，不授予股权、现货或兑付权。</p>'+
+      '<h4>02　每份 100 点</h4><p>输入报价 V，取最接近的整数档 p = round(10000 × V ÷ (V + K))，半档向上。显示报价 K × p ÷ (10000 − p)。有效档位 1 至 9999。K 决定精度，可报区间为 K / 9999 至 9999 K。</p>'+
+      '<p>每份多头投入 p / 100 点，空头投入剩余部分。限价按最近档位生效，核对预览后再提交。盈亏按点差计算，与估值涨跌幅不成正比。</p>'+
+      '<h4>03　按轮撮合</h4><p>每账户每市场每轮限一个方向，最多 32 档。买价高者、卖价低者优先，同价按提交顺序。两边从最优开始配对，直到不能成交。最后一对的买卖档位取平均并向下取整，全轮统一结算。未成交余额解冻。</p>'+
+      '<h4>04　退出与到期</h4><p>反向成交先平仓，余量开仓。平仓不重复收取保证金。末三轮各取最近成交档位的中位数，首笔之前的空轮跳过。只剩两个值取均值向下取整，只有一个值就用该值。全程无成交则无结算价。</p>'+
+      '<h4>05　可复核的范围</h4><p>收盘公开入选订单和各自成交量。复算能验证所列订单的分配，无法证明运营者没有漏单。轮内报价对其他账户隐藏，服务器能读取。允许多账号的模拟系统可能被操纵，价格仅代表参与者的模拟交易。</p>'+
+      '<div class="line">'+b('check','运行规则测试','primary')+(demo?b('backup','导出演练记录','solid'):'')+'</div>'+
+      (checks.length?'<p class="up">'+checks.length+' 组测试通过</p>'+checks.map(x=>'<div class="item">✓　'+esc(x)+'</div>').join(''):'')+'</section>'
+  }
+  function clock(){
+    const el=$('time'),m=market()
+    if(!demo&&el&&m&&!m.done){
+      const seconds=Math.max(0,Math.ceil((m.due-Date.now()-offset)/1000))
+      el.textContent=seconds?'剩余 '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'等待出清'
+    }
+  }
+  function render(){
+    if(!v)return
+    root.innerHTML='<div class="wrap">'+navigation()+
+      '<main>'+(tab==='desk'||tab==='find'?walk():'')+
+      '<div role="status" data-el="notice"></div>'+
+      (v.warning?'<p class="dn">'+esc(v.warning)+'</p>':'')+
+      ({desk,find,wallet,rules,create}[tab]||find)()+
+      (raw?'<section class="box">'+title('复制 JSON',b('hide','收起','quiet'))+'<textarea readonly rows="6">'+esc(raw)+'</textarea></section>':'')+
+      '</main><footer class="line"><span>OPENLOT　 /　 v1.0　 模拟合约 · 无股权交割</span>'+link(github,'查看开源规则')+'</footer></div>'
+    notify()
+    preview()
+    range()
+    draw()
+    clock()
+  }
+  function notify(){
+    const n=$('notice')
+    if(n)n.innerHTML=err?'<div class="notice bad" role="alert">'+esc(err)+'</div>':note?'<div class="notice">'+esc(note)+'</div>':''
+  }
+  function exportJSON(obj,file){
+    raw=JSON.stringify(obj,null,2)
+    try{
+      const a=document.createElement('a')
+      const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}))
+      a.href=url
+      a.download=file+'.json'
+      a.click()
+      setTimeout(()=>URL.revokeObjectURL(url),3000)
+    }catch(_){}
+    note='下方也可复制完整 JSON。'
+  }
+  function accept(next){
+    v=next
+    offset=v.now-Date.now()
+    if(!market()&&v.markets.length){if(deep===mid){tab='find';note='此实例暂未找到链接中的市场。'}mid=v.markets.at(-1).id}
+  }
+  async function load(){
+    if(busy)return
+    const seq=++readSeq
+    try{
+      const next=await io.act()
+      if(seq!==readSeq||busy)return
+      if(v&&!demo){
+        const same=JSON.stringify({...v,now:0,id:0})===JSON.stringify({...next,now:0,id:0})
+        if(same&&err!=='同步失败，正在重试。'){offset=next.now-Date.now();return}
+      }
+      const prior=market(),focus=root.ownerDocument?.activeElement?.dataset?.field
+      accept(next)
+      if(prior&&market()&&prior.history.length!==market().history.length){show=0;note='已进入新轮次或到期，请核对最新回执。'}
+      if(err==='同步失败，正在重试。')err=''
+      render()
+      if(focus)root.querySelector('[data-field="'+focus+'"]')?.focus()
+    }catch(e){
+      err='同步失败，正在重试。'
+      if(v)notify()
+      else root.innerHTML='<div class="box" role="alert">'+err+' '+b('retry','重试','solid')+'</div>'
+    }
+  }
+  root.addEventListener('input',e=>{
+    const field=e.target.dataset.field,val=e.target.value
+    if(field==='px'){px=val;preview()}
+    else if(field==='qty'){qty=val;preview()}
+    else if(field==='query'){query=val;$('list').innerHTML=list()}
+    else if(field&&tab==='create'&&field!=='seat'){draft[field]=val;range()}
+  })
+  root.addEventListener('change',e=>{
+    if(e.target.dataset.field==='seat')action('seat',e.target.value)
+  })
+  root.addEventListener('click',e=>{
+    const button=e.target.closest('[data-act]')
+    if(button)action(button.dataset.act,button.dataset.arg)
+    else if(e.target.dataset.plotRound)action('inspect',e.target.dataset.plotRound)
+  })
+  async function action(key,arg){
+    if(busy)return
+    if(key==='retry')return load()
+    busy=true
+    readSeq++
+    err=note=''
+    const m=market()
+    const send=async a=>accept(await io.act({...a,nonce:v.nonce||0}))
+    try{
+      switch(key){
+        case 'share':{
+          const url=window.location.origin+'/#m'+mid
+          try{await navigator.clipboard.writeText(url);note='已复制该市场链接。'}
+          catch(_){note='市场链接 '+url}
+          break
+        }
+        case 'tab':tab=arg;raw='';break
+        case 'open':mid=+arg;tab='desk';zero();break
+        case 'seat':await send({op:'seat',u:+arg});zero();break
+        case 'join':await send({op:'join'});note='已领取账户。清除浏览器登录信息会丢失此账户。';break
+        case 'new':case 'seed':case 'fork':
+          draft={unit:'百万美元',seconds:300,rounds:12,...(key==='seed'?seeds[+arg]:key==='fork'?E.spec(m):{})}
+          tab='create';raw='';break
+        case 'publish':{
+          const spec=E.spec({...draft,k:Number(draft.k),rounds:Number(draft.rounds),seconds:Number(draft.seconds)})
+          await send({op:'new',spec})
+          mid=v.id;tab='desk';zero();note='市场已创建，首笔价格由交叉报价产生。';break
+        }
+        case 'side':side=arg;break
+        case 'exit':
+          if(m.mine.length)throw Error('请先撤掉当前委托，再填入全部平仓份额')
+          side=m.z.q>0?'S':'B';qty=String(Math.abs(m.z.q));px=String(E.value(m.last,m.k))
+          note='已按末次成交填入平仓单，请核对限价并提交。';break
+        case 'place':{
+          const {p,q}=calc(m)
+          await send({op:'order',m:mid,round:round(m),p,q,side})
+          note=demo?'委托已登记。切换到另一席位提交对向报价，再结束本轮。':'委托已登记，等待本轮截止。'
+          px='';qty='1';break
+        }
+        case 'cancel':await send({op:'cancel',m:mid,round:round(m),id:+arg});note='已撤销，冻结金额已重算。';break
+        case 'next':{
+          await send({op:'step',m:mid,round:round(m)})
+          const h=market().history.at(-1)
+          note='第 '+h.round+' 轮'+(h.p?'成交 '+h.qty+' 份，每份 '+pts(h.p)+' 点。':'未成交，已释放挂单冻结。')+(market().done?' 已到期。':'')
+          show=0;raw='';break
+        }
+        case 'walk':
+          await send({op:'walk',stage:step+1,m:walkId});step++;mid=walkId=v.id;tab='desk';zero();break
+        case 'stop':step=0;break
+        case 'finish':step=0;tab='wallet';break
+        case 'inspect':show=+arg;more=Math.max(more,m.history.length-show+1);break
+        case 'more':more+=12;break
+        case 'verify':{
+          const h=m.history[+arg-1],a=E.auction(h.orders)
+          const ok=a.p===h.p&&a.qty===h.qty&&a.lo===h.lo&&a.hi===h.hi&&a.orders.every((o,i)=>o.fill===h.orders[i].fill)
+          $('verified').textContent=ok?'✓ 已重算，价格、数量和逐单分配一致。':'核验失败，请检查数据。'
+          return
+        }
+        case 'check':checks=runTests(E,true);break
+        case 'export':exportJSON({version:E.version,terms:E.spec(m),id:m.id,start:m.start,history:m.history,settle:m.settle,done:m.done},'openlot-'+mid);break
+        case 'backup':exportJSON(io.records(),'openlot-demo');break
+        case 'hide':raw='';break
+      }
+      render()
+    }catch(e){
+      err=e.message||'操作失败'
+      notify()
+    }finally{busy=false}
+  }
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(draw).observe(root)
+  else window.addEventListener('resize',draw)
+  if(!demo){setInterval(clock,1000);setInterval(load,3500)}
+  load()
+  return load
+}
+
+// SPDX-License-Identifier: MIT
+function localDesk(E,host,refresh){
+  const key='openlot:1'
+  const base={name:'栖轨科技',unit:'百万美元',category:'航天',k:100,seconds:900,rounds:36,about:'虚构演练公司。以在轨制造设备团队的完全摊薄股权估值为报价口径。历史由两个样例账户按本版规则撮合生成。'}
+  function apply(s,u,a){
+    if(a.op==='new')return E.submit(s,u,a,0)
+    const m=E.market(s,a.m)
+    if(a.op==='step'){
+      if(a.round!==m.history.length+1)throw Error('轮次已更新')
+      E.close(s,m.id,m.due)
+    }else E.submit(s,u,a,m.due-1)
+    return m.id
+  }
+  function pair(s,m,p,q,b,a){
+    const round=E.market(s,m).history.length+1
+    apply(s,b,{op:'order',m,round,p,q,side:'B'})
+    apply(s,a,{op:'order',m,round,p,q,side:'S'})
+    apply(s,b,{op:'step',m,round})
+  }
+  function build(log){
+    const s=E.init()
+    for(let i=0;i<5;i++)E.join(s)
+    apply(s,4,{op:'new',spec:base})
+    ;[3810,4060,4000,4280,4390,4150,3970,4120,4430,4520,4710,4800,4620,4730,4910,5230,5050,5100,5390,5450,5360,5580,5710,5620].forEach((p,i)=>{
+      pair(s,1,p,3+(i*13%11),i%2?5:4,i%2?4:5)
+    })
+    apply(s,5,{op:'new',spec:{...base,name:'白术 · 亳州',category:'原料',unit:'元 / 公斤',k:50,about:'示例合约。以亳州市场的白术统货每公斤报价为讨论口径，不挂钩现货成交或交割。'}})
+    for(const [u,a] of log){
+      if(![1,2,3].includes(u))throw Error('无效席位')
+      apply(s,u,a)
+    }
+    E.verify(s)
+    return s
+  }
+  let log=[],s=build([]),seat=1,warning=''
+  function restore(v){
+    if(!v||v.v!==1||!Array.isArray(v.log))return
+    try{
+      const next=build(v.log)
+      s=next
+      log=v.log
+    }catch(_){warning='保存的演练不兼容，已保留当前视图。'}
+  }
+  try{
+    restore(host?window.openai?.widgetState?.privateContent:JSON.parse(window.localStorage.getItem(key)))
+  }catch(_){warning='当前仅在本次打开期间保存。'}
+  if(host)window.addEventListener('openai:set_globals',e=>{
+    const v=e.detail?.globals?.widgetState?.privateContent
+    if(v&&JSON.stringify(v.log)!==JSON.stringify(log)){restore(v);refresh()}
+  })
+  async function save(){
+    const v={v:1,log}
+    try{
+      if(host){
+        if(!window.openai?.setWidgetState||new TextEncoder().encode(JSON.stringify(v)).length>15800)throw Error()
+        await window.openai.setWidgetState({privateContent:v})
+      }else window.localStorage.setItem(key,JSON.stringify(v))
+      warning=''
+    }catch(_){warning='最新操作仅在本次打开期间有效，请及时导出演练记录。'}
+  }
+  const view=id=>({...E.view(s,seat),id,warning,now:0})
+  async function act(a){
+    if(!a)return view(0)
+    if(a.op==='seat'){if([1,2,3].includes(a.u))seat=a.u;return view(0)}
+    const next=JSON.parse(JSON.stringify(s))
+    const additions=[]
+    const push=(u,c)=>{additions.push([u,c]);return apply(next,u,c)}
+    let id
+    if(a.op==='walk'){
+      const t=a.stage
+      id=t===1?push(1,{op:'new',spec:{...base,name:'X 公司 · 三人接力',about:'虚构企业，按完全摊薄估值报价。三轮后结算。',category:'演练',rounds:3}}):a.m
+      const m=E.market(next,id)
+      if(m.history.length!==t-1||m.book.length>0)throw Error('本轮已有其他操作，请手动推进或重新演练')
+      const order={op:'order',m:id,round:t,p:t===1?5000:6000,q:1}
+      push([0,1,3,2][t],{...order,side:'B'})
+      push([0,2,1,3][t],{...order,side:'S'})
+      push(1,{op:'step',m:id,round:t})
+    }else id=push(seat,a)
+    E.verify(next)
+    s=next
+    log=log.concat(additions)
+    if(a.op==='walk')seat=1
+    await save()
+    return view(id)
+  }
+  return {act,local:true,records:()=>({v:1,log})}
+}
+
+;(function(){
+  const E=Openlot()
+  let refresh
+  const io=localDesk(E,false,()=>refresh?.())
+  refresh=OpenlotApp(document.getElementById('ol'),E,io,suite)
+})()
+
+</script>
+</body></html>

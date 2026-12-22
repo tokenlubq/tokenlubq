@@ -1,0 +1,156 @@
+/* SPDX-License-Identifier: MIT */
+#ol {
+  --ol-bg:light-dark(#f3f4f0,#141718);--ol-panel:light-dark(#ffffff,#1b2022);
+  --ol-ink:light-dark(#172725,#f1f5ef);--ol-soft:light-dark(#5a6968,#aabbb9);
+  --ol-rule:light-dark(#dce2dc,#333c3d);--ol-fill:light-dark(#f2f6f1,#242e2e);
+  --ol-pop:light-dark(#d6fb77,#cef978);--ol-leaf:light-dark(#e9f6df,#203927);
+  --ol-long:light-dark(#086650,#88e5bc);--ol-short:light-dark(#b23b2b,#ff9a8e);
+  --ol-chart:light-dark(#10745f,#88e5bc);--ol-black:#142822;
+  container-type:inline-size;background:var(--ol-bg);color:var(--ol-ink);
+  font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:left
+}
+#ol *{box-sizing:border-box;min-width:0}
+#ol .wrap{max-width:1170px;margin:auto}
+#ol :is(h2,h3,h4,p,nav,main,header,footer,details,small,section,div){margin:0}
+#ol b,#ol strong{font-weight:620}
+#ol button,#ol input,#ol select,#ol textarea{appearance:auto;font:inherit;font-variant-numeric:tabular-nums;color:inherit;max-width:100%}
+#ol button,#ol select,#ol summary{cursor:pointer}
+#ol button{border:1px solid transparent;border-radius:8px;background:transparent;padding:8px 13px;line-height:1.4;font-weight:550}
+#ol button:hover,#ol .listing:hover,#ol button.trow:hover{background:var(--ol-fill)}
+#ol button:active{transform:translateY(1px)}
+#ol :is(.primary,.ink){background:var(--ol-pop);color:#162619;font-weight:650}
+#ol :is(.primary,.ink):hover{background:#b9ec55;color:#112816}
+#ol .ink{background:var(--ol-black);color:#faffed}
+#ol .solid{border-color:var(--ol-rule);background:var(--ol-panel);font-size:13px}
+#ol .quiet{padding:5px 8px;color:var(--ol-long);font-size:13px}
+#ol .full{width:100%;padding:12px}
+#ol :is(a,summary){color:var(--ol-long);font-weight:560}
+#ol a{text-decoration:none}
+#ol a:hover{text-decoration:underline}
+#ol :is(.line,.row,header,nav,.bar,.price){display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#ol :is(.line,header,.bar){justify-content:space-between}
+#ol header{background:#142823;color:#f9fcf6;padding:13px 24px;gap:12px}
+#ol .logo{font-size:19px;letter-spacing:-.7px;font-weight:800;white-space:nowrap}
+#ol .logo em{font-size:25px;letter-spacing:-2px;color:var(--ol-pop);padding-right:4px}
+#ol .logo span{font-size:13px;color:#c2d2c6;font-weight:500;letter-spacing:2px;margin-left:7px}
+#ol nav{gap:1px}
+#ol nav button{color:#c6d3d0;padding:8px 14px}
+#ol nav button:is(:hover,.on){background:#304640;color:#fafffa}
+#ol .bar{padding:11px 24px;background:var(--ol-panel);border-bottom:1px solid var(--ol-rule);font-size:13px}
+#ol .pulse{color:var(--ol-long);font-weight:650}
+#ol .pulse:before{content:'●';margin-right:5px;font-size:11px}
+#ol select{background:var(--ol-fill);padding:6px;border-radius:6px;border:1px solid var(--ol-rule)}
+#ol small,#ol .caption,#ol .labels{color:var(--ol-soft);font-size:12px;line-height:1.6}
+#ol main,#ol .stack{display:grid;gap:15px;align-content:start;grid-template-columns:minmax(0,1fr)}
+#ol main{padding:18px 22px}
+#ol .guide{background:var(--ol-leaf);border-radius:11px;padding:11px 16px;font-size:13px}
+#ol .guide b{color:var(--ol-long)}
+#ol .guide .ink{padding:8px 14px}
+#ol [data-el=notice]:empty{display:none}
+#ol .notice{padding:10px 14px;color:var(--ol-long);background:var(--ol-panel);border-left:3px solid currentColor}
+#ol .bad,#ol .dn{color:var(--ol-short)}
+#ol .up{color:var(--ol-long)}
+#ol .grid{display:grid;align-items:start;grid-template-columns:minmax(0,1.7fr) minmax(285px,1fr);gap:15px}
+#ol .box{background:var(--ol-panel);border-radius:13px;padding:20px;border:1px solid var(--ol-rule)}
+#ol .narrow{width:min(100%,760px);margin:auto}
+#ol h2{font-size:23px;font-weight:660;margin:10px 0 5px;letter-spacing:-.7px}
+#ol .price{gap:8px;align-items:baseline;color:var(--ol-soft);font-size:13px}
+#ol .price strong{font-size:36px;line-height:1.2;letter-spacing:-1.3px;color:var(--ol-ink)}
+#ol .price b{letter-spacing:0;font-size:14px}
+#ol .plot{margin:15px 0 0;width:100%}
+#ol .plot svg{display:block;overflow:hidden}
+#ol .plot text{fill:var(--ol-soft);font-size:11px;font-variant-numeric:tabular-nums}
+#ol .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-block:1px solid var(--ol-rule);padding:14px 0;margin:16px 0}
+#ol .metrics strong,#ol .listing strong,#ol .listing small{display:block}
+#ol .metrics strong{margin-top:3px;font-size:16px}
+#ol h3{font-size:17px;letter-spacing:-.3px;font-weight:640}
+#ol h4{font-size:15px;margin:22px 0 3px}
+#ol .head{margin-bottom:12px}
+#ol p,#ol .help{color:var(--ol-soft);font-size:13px;margin:8px 0;line-height:1.75}
+#ol .item{font-size:13px;padding:5px 0}
+#ol .item>span{color:var(--ol-soft)}
+#ol .item>div{text-align:right}
+#ol .item b{font-weight:600}
+#ol summary{font-size:13px}
+#ol details[open] summary{margin-bottom:8px}
+#ol .switch{display:flex;background:var(--ol-fill);border-radius:9px;padding:4px;margin:8px 0 16px}
+#ol .switch button{flex:1}
+#ol .buy.active{background:var(--ol-long);color:var(--ol-panel)}
+#ol .sell.active{background:var(--ol-short);color:var(--ol-panel)}
+#ol .active:hover{filter:brightness(1.07)}
+#ol label{font-size:13px;font-weight:500;display:block}
+#ol input,#ol textarea{display:block;width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--ol-rule);background:var(--ol-fill);margin-top:6px;font-size:15px;line-height:1.45}
+#ol textarea{resize:vertical}
+#ol .ticket label{margin:11px 0}
+#ol .ticket input{font-size:17px;font-weight:540}
+#ol .ticket [data-el=preview]{padding:4px 0 13px}
+#ol .explain{font-size:12px;margin:10px 0 12px}
+#ol .position,#ol .entry{margin-top:17px;padding-top:12px;border-top:1px solid var(--ol-rule)}
+#ol .entry .head{margin:0}
+#ol .empty{text-align:center;padding:30px 10px;color:var(--ol-soft)}
+#ol .chartblank{display:grid;align-content:center;gap:6px;min-height:165px;background:var(--ol-fill);border-radius:9px;margin-top:16px}
+#ol .trow,#ol .listing{display:grid;width:100%;align-items:center;gap:8px;padding:11px 9px;text-align:right;border:0;border-radius:0;border-bottom:1px solid var(--ol-rule);font-size:13px}
+#ol .trow{grid-template-columns:.7fr 1.4fr 1fr 1fr}
+#ol .listing{grid-template-columns:2fr 1fr 1fr 25px;padding:16px 8px}
+#ol .listing strong{font-size:16px;margin-top:2px}
+#ol :is(.trow,.listing)>span:first-child{text-align:left}
+#ol .selected{background:var(--ol-leaf)}
+#ol .receipt{background:var(--ol-fill);padding:15px;border-radius:10px;margin-top:15px}
+#ol [data-el=verified]{color:var(--ol-long);font-weight:600}
+#ol .trio,#ol .form{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#ol .form{grid-template-columns:1fr 1fr;margin-top:18px}
+#ol .form .wide{grid-column:1/-1}
+#ol .seed{display:flex;flex-direction:column;gap:4px}
+#ol .seed p{flex:1}
+#ol .seed a{font-size:13px}
+#ol .spaced{margin-top:10px}
+#ol .spaced .head{margin-bottom:0}
+#ol footer{padding:5px 24px 23px;font-size:12px;color:var(--ol-soft)}
+@container(max-width:850px){
+ #ol .logo span{display:none}
+ #ol .trio{grid-template-columns:1fr}
+ #ol .box{padding:15px}
+ #ol main{padding:14px}
+ #ol header,#ol .bar{padding-inline:15px}
+ #ol nav button{padding-inline:10px}
+}
+@container(max-width:680px){
+ #ol .grid{grid-template-columns:minmax(0,1fr)}
+ #ol .stack{display:contents}
+ #ol .main{order:-2}
+ #ol .ticket{order:-1}
+ #ol nav{order:3;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}
+ #ol .price strong{font-size:30px}
+ #ol .metrics strong{font-size:14px}
+ #ol main{padding:10px;gap:10px}
+ #ol .box{padding:14px}
+ #ol .guide{padding:10px 12px}
+ #ol .form{grid-template-columns:1fr}
+ #ol .listing{grid-template-columns:1.5fr 1fr 1fr}
+ #ol .listing>span:last-child{display:none}
+ #ol .trow,#ol .listing{gap:4px;font-size:12px;padding-inline:4px}
+ #ol .bar small{display:none}
+ #ol .caption{gap:3px}
+ #ol .bar .row{gap:6px}
+ #ol .logo{font-size:17px}
+ #ol .logo em{font-size:21px}
+ #ol .primary{padding-inline:10px}
+}
+@container(max-width:400px){
+ #ol .bar{justify-content:center}
+ #ol .guide{gap:8px}
+ #ol .metrics strong{font-size:13px}
+ #ol .item{font-size:12px}
+ #ol .listing strong{font-size:14px}
+ #ol .bar small{display:inline}
+}
+@media(pointer:coarse){
+ #ol button,#ol select,#ol summary{min-height:44px}
+ #ol input,#ol textarea,#ol select{font-size:16px}
+}
+
+#ol .line>.row{flex-wrap:wrap}
+#ol .ticket .head{gap:6px}
+#ol .guide .row{row-gap:4px}
+@container(max-width:750px){#ol header{row-gap:8px}#ol nav{order:3;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}}

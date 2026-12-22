@@ -1,0 +1,6 @@
+ledger.private.json
+ledger.private.json.tmp
+*.private.json*
+node_modules/
+.DS_Store
+.env
