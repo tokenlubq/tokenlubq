@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>盲池 · 共享模拟账本</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="pact">
+<form class="in narrow stack" id="join">
+  <h1>同一本账，分别下单。</h1>
+  <p>在不同浏览器或独立浏览器配置中分别领取代号。每个浏览器会话只控制自己的代号，所有成交由同一个本机服务记录。只使用练习点。</p>
+  <label>领取代号<input id="alias" required maxlength="32" autocomplete="off"></label>
+  <button class="solid" type="submit">进入本机交易室</button>
+  <div id="err" role="alert"></div>
+</form>
+</div>
+<script src="engine.js"></script>
+<script src="test.js"></script>
+<script src="app.js"></script>
+<script src="net.js"></script>
+</body>
+</html>
